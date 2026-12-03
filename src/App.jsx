@@ -23,7 +23,17 @@ const supa = async (path, method = "GET", body = null) => {
 
 const db = {
   get: (table, query = "") => supa(`${table}?${query}`),
-  getPaginated: (table, limit = 2000) => supa(`${table}?limit=${limit}&order=date.desc`),
+  // Trae TODOS los registros en páginas de 1000 (Supabase corta en 1000/pedido), ordenados por fecha
+  getPaginated: async (table) => {
+    const all = []; const size = 1000;
+    for (let off = 0; off < 100000; off += size) {
+      const page = await supa(`${table}?limit=${size}&offset=${off}&order=date.desc,id.desc`);
+      if (!Array.isArray(page) || page.length === 0) break;
+      all.push(...page);
+      if (page.length < size) break;
+    }
+    return all;
+  },
   insert: (table, data) => supa(table, "POST", data),
   update: (table, id, data) => supa(`${table}?id=eq.${id}`, "PATCH", data),
   delete: (table, id) => supa(`${table}?id=eq.${id}`, "DELETE"),
@@ -2738,3 +2748,5 @@ function ImgUpload({ preview, label, onChange }) {
 // v20261119162024
 
 // v20261119162403
+
+// v20261203000626
